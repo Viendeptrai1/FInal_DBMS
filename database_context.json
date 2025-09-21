@@ -1,0 +1,322 @@
+{
+    "database_name": "QuanLyNhapHang",
+    "description": "Database quản lý nhập hàng phiên bản đơn giản, bao gồm quản lý nhà cung cấp, sản phẩm, kho, đơn đặt hàng, phiếu nhập, tồn kho, và hệ thống người dùng với vai trò.",
+    "creation_date": "19/09/2025",
+    "tables": [
+      {
+        "name": "nha_cung_cap",
+        "description": "Bảng nhà cung cấp",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_ncc", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "ten_ncc", "type": "NVARCHAR(255)", "constraints": "NOT NULL" },
+          { "name": "dia_chi", "type": "NVARCHAR(500)" },
+          { "name": "so_dien_thoai", "type": "NVARCHAR(20)" },
+          { "name": "email", "type": "NVARCHAR(100)" },
+          { "name": "trang_thai", "type": "BIT", "constraints": "DEFAULT 1" }
+        ]
+      },
+      {
+        "name": "kho",
+        "description": "Bảng kho",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_kho", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "ten_kho", "type": "NVARCHAR(100)", "constraints": "NOT NULL" },
+          { "name": "dia_chi", "type": "NVARCHAR(500)" },
+          { "name": "trang_thai", "type": "BIT", "constraints": "DEFAULT 1" }
+        ]
+      },
+      {
+        "name": "san_pham",
+        "description": "Bảng sản phẩm",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_sp", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "ten_sp", "type": "NVARCHAR(255)", "constraints": "NOT NULL" },
+          { "name": "don_vi_tinh", "type": "NVARCHAR(20)", "constraints": "NOT NULL" },
+          { "name": "nhom_sp", "type": "NVARCHAR(100)" },
+          { "name": "gia_nhap", "type": "DECIMAL(18,2)", "constraints": "DEFAULT 0" },
+          { "name": "trang_thai", "type": "BIT", "constraints": "DEFAULT 1" }
+        ]
+      },
+      {
+        "name": "don_dat_hang",
+        "description": "Bảng đơn đặt hàng",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_ddh", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "id_ncc", "type": "INT", "constraints": "NOT NULL", "foreign_key": "nha_cung_cap(id)" },
+          { "name": "ngay_dat", "type": "DATETIME", "constraints": "NOT NULL DEFAULT GETDATE()" },
+          { "name": "ghi_chu", "type": "NVARCHAR(500)" },
+          { "name": "trang_thai", "type": "NVARCHAR(20)", "constraints": "NOT NULL DEFAULT 'CHUA_DUYET'", "possible_values": ["CHUA_DUYET", "DA_DUYET", "HUY"] },
+          { "name": "tong_gia_tri", "type": "DECIMAL(18,2)", "constraints": "DEFAULT 0" }
+        ]
+      },
+      {
+        "name": "ct_dat_hang",
+        "description": "Bảng chi tiết đơn đặt hàng",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "id_ddh", "type": "INT", "constraints": "NOT NULL", "foreign_key": "don_dat_hang(id) ON DELETE CASCADE" },
+          { "name": "id_sp", "type": "INT", "constraints": "NOT NULL", "foreign_key": "san_pham(id)" },
+          { "name": "so_luong", "type": "INT", "constraints": "NOT NULL CHECK (so_luong > 0)" },
+          { "name": "don_gia", "type": "DECIMAL(18,2)", "constraints": "NOT NULL CHECK (don_gia >= 0)" },
+          { "name": "thanh_tien", "type": "COMPUTED", "formula": "(so_luong * don_gia) PERSISTED" }
+        ],
+        "constraints": ["UNIQUE(id_ddh, id_sp)"]
+      },
+      {
+        "name": "phieu_nhap",
+        "description": "Bảng phiếu nhập hàng",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_phieu", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "id_ddh", "type": "INT", "constraints": "NOT NULL", "foreign_key": "don_dat_hang(id)" },
+          { "name": "id_kho", "type": "INT", "constraints": "NOT NULL", "foreign_key": "kho(id)" },
+          { "name": "ngay_nhap", "type": "DATETIME", "constraints": "NOT NULL DEFAULT GETDATE()" },
+          { "name": "ghi_chu", "type": "NVARCHAR(500)" },
+          { "name": "trang_thai", "type": "NVARCHAR(20)", "constraints": "NOT NULL DEFAULT 'NHAP'", "possible_values": ["NHAP", "HOAN_THANH", "HUY"] },
+          { "name": "tong_gia_tri", "type": "DECIMAL(18,2)", "constraints": "DEFAULT 0" }
+        ]
+      },
+      {
+        "name": "ct_phieu_nhap",
+        "description": "Bảng chi tiết phiếu nhập",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "id_phieu_nhap", "type": "INT", "constraints": "NOT NULL", "foreign_key": "phieu_nhap(id) ON DELETE CASCADE" },
+          { "name": "id_sp", "type": "INT", "constraints": "NOT NULL", "foreign_key": "san_pham(id)" },
+          { "name": "so_luong_nhap", "type": "INT", "constraints": "NOT NULL CHECK (so_luong_nhap > 0)" },
+          { "name": "don_gia", "type": "DECIMAL(18,2)", "constraints": "NOT NULL CHECK (don_gia >= 0)" },
+          { "name": "thanh_tien", "type": "COMPUTED", "formula": "(so_luong_nhap * don_gia) PERSISTED" }
+        ]
+      },
+      {
+        "name": "ton_kho",
+        "description": "Bảng tồn kho",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "id_sp", "type": "INT", "constraints": "NOT NULL", "foreign_key": "san_pham(id)" },
+          { "name": "id_kho", "type": "INT", "constraints": "NOT NULL", "foreign_key": "kho(id)" },
+          { "name": "so_luong_ton", "type": "INT", "constraints": "NOT NULL DEFAULT 0 CHECK (so_luong_ton >= 0)" },
+          { "name": "gia_von", "type": "DECIMAL(18,2)", "constraints": "NOT NULL DEFAULT 0" },
+          { "name": "gia_tri_ton", "type": "COMPUTED", "formula": "(so_luong_ton * gia_von) PERSISTED" }
+        ],
+        "constraints": ["UNIQUE(id_sp, id_kho)"]
+      },
+      {
+        "name": "vai_tro",
+        "description": "Bảng vai trò",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_vai_tro", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "ten_vai_tro", "type": "NVARCHAR(100)", "constraints": "NOT NULL" },
+          { "name": "mo_ta", "type": "NVARCHAR(255)" },
+          { "name": "trang_thai", "type": "BIT", "constraints": "DEFAULT 1" }
+        ]
+      },
+      {
+        "name": "nguoi_dung",
+        "description": "Bảng người dùng",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "ma_nv", "type": "NVARCHAR(20)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "ten_dang_nhap", "type": "NVARCHAR(50)", "constraints": "NOT NULL UNIQUE" },
+          { "name": "mat_khau", "type": "NVARCHAR(255)", "constraints": "NOT NULL" },
+          { "name": "ho_ten", "type": "NVARCHAR(100)", "constraints": "NOT NULL" },
+          { "name": "email", "type": "NVARCHAR(100)" },
+          { "name": "trang_thai", "type": "BIT", "constraints": "DEFAULT 1" },
+          { "name": "ngay_tao", "type": "DATETIME", "constraints": "DEFAULT GETDATE()" }
+        ]
+      },
+      {
+        "name": "nguoi_dung_vai_tro",
+        "description": "Bảng phân quyền người dùng - vai trò",
+        "columns": [
+          { "name": "id", "type": "INT", "constraints": "IDENTITY(1,1) PRIMARY KEY" },
+          { "name": "id_nguoi_dung", "type": "INT", "constraints": "NOT NULL", "foreign_key": "nguoi_dung(id) ON DELETE CASCADE" },
+          { "name": "id_vai_tro", "type": "INT", "constraints": "NOT NULL", "foreign_key": "vai_tro(id)" },
+          { "name": "ngay_gan", "type": "DATETIME", "constraints": "DEFAULT GETDATE()" }
+        ],
+        "constraints": ["UNIQUE(id_nguoi_dung, id_vai_tro)"]
+      }
+    ],
+    "views": [
+      {
+        "name": "V_DanhSachDonDatHang",
+        "description": "Danh sách đơn đặt hàng với thông tin nhà cung cấp, số mặt hàng, trạng thái nhập kho"
+      },
+      {
+        "name": "V_DanhSachSanPham",
+        "description": "Danh sách sản phẩm với thông tin tồn kho tổng hợp"
+      },
+      {
+        "name": "V_BaoCaoTonKhoChiTiet",
+        "description": "Báo cáo tồn kho chi tiết với tình trạng tồn và ngày cập nhật cuối"
+      },
+      {
+        "name": "V_ThongKeNhapHangTheoNCC",
+        "description": "Thống kê nhập hàng theo nhà cung cấp, bao gồm số đơn, phiếu, giá trị"
+      },
+      {
+        "name": "V_LichSuNhapHang",
+        "description": "Lịch sử nhập hàng tổng hợp từ phiếu nhập hoàn thành"
+      }
+    ],
+    "functions": [
+      {
+        "name": "FN_DemSoDonHangChoDuyet",
+        "description": "Đếm số đơn hàng chờ duyệt",
+        "return_type": "INT"
+      },
+      {
+        "name": "FN_LichSuNhapHangCuaSanPham",
+        "description": "Lịch sử nhập hàng của một sản phẩm cụ thể",
+        "parameters": [{"name": "@id_sp", "type": "INT"}],
+        "return_type": "TABLE"
+      },
+      {
+        "name": "FN_TongGiaTriNhapTheoThang",
+        "description": "Tính tổng giá trị nhập theo tháng và năm",
+        "parameters": [{"name": "@thang", "type": "INT"}, {"name": "@nam", "type": "INT"}],
+        "return_type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "FN_TinhGiaVonBinhQuan",
+        "description": "Tính giá vốn bình quân của sản phẩm trong kho (6 tháng gần nhất hoặc giá nhập mặc định)",
+        "parameters": [{"name": "@id_sp", "type": "INT"}, {"name": "@id_kho", "type": "INT"}],
+        "return_type": "DECIMAL(18,2)"
+      },
+      {
+        "name": "FN_KiemTraDonHangCoTheNhapKho",
+        "description": "Kiểm tra đơn đặt hàng có thể nhập kho (đã duyệt, chưa có phiếu nhập)",
+        "parameters": [{"name": "@id_ddh", "type": "INT"}],
+        "return_type": "BIT"
+      }
+    ],
+    "stored_procedures": [
+      {
+        "name": "SP_ThemNhaCungCap",
+        "description": "Thêm nhà cung cấp",
+        "parameters": ["@ma_ncc NVARCHAR(20)", "@ten_ncc NVARCHAR(255)", "@dia_chi NVARCHAR(500)=NULL", "@so_dien_thoai NVARCHAR(20)=NULL", "@email NVARCHAR(100)=NULL"]
+      },
+      {
+        "name": "SP_CapNhatNhaCungCap",
+        "description": "Cập nhật nhà cung cấp",
+        "parameters": ["@id INT", "@ma_ncc NVARCHAR(20)", "@ten_ncc NVARCHAR(255)", "@dia_chi NVARCHAR(500)=NULL", "@so_dien_thoai NVARCHAR(20)=NULL", "@email NVARCHAR(100)=NULL"]
+      },
+      {
+        "name": "SP_VoHieuHoaNhaCungCap",
+        "description": "Vô hiệu hóa nhà cung cấp (kiểm tra không có đơn chờ duyệt)",
+        "parameters": ["@id INT"]
+      },
+      {
+        "name": "SP_ThemSanPham",
+        "description": "Thêm sản phẩm",
+        "parameters": ["@ma_sp NVARCHAR(20)", "@ten_sp NVARCHAR(255)", "@don_vi_tinh NVARCHAR(20)", "@nhom_sp NVARCHAR(100)=NULL", "@gia_nhap DECIMAL(18,2)=0"]
+      },
+      {
+        "name": "SP_CapNhatSanPham",
+        "description": "Cập nhật sản phẩm",
+        "parameters": ["@id INT", "@ma_sp NVARCHAR(20)", "@ten_sp NVARCHAR(255)", "@don_vi_tinh NVARCHAR(20)", "@nhom_sp NVARCHAR(100)=NULL", "@gia_nhap DECIMAL(18,2)=0"]
+      },
+      {
+        "name": "SP_VoHieuHoaSanPham",
+        "description": "Vô hiệu hóa sản phẩm",
+        "parameters": ["@id INT"]
+      },
+      {
+        "name": "SP_ThemKho",
+        "description": "Thêm kho",
+        "parameters": ["@ma_kho NVARCHAR(20)", "@ten_kho NVARCHAR(100)", "@dia_chi NVARCHAR(500)=NULL"]
+      },
+      {
+        "name": "SP_TaoDonDatHang",
+        "description": "Tạo đơn đặt hàng với chi tiết JSON",
+        "parameters": ["@ma_ddh NVARCHAR(20)", "@id_ncc INT", "@ghi_chu NVARCHAR(500)=NULL", "@chi_tiet_json NVARCHAR(MAX)"]
+      },
+      {
+        "name": "SP_DuyetDonDatHang",
+        "description": "Duyệt đơn đặt hàng",
+        "parameters": ["@id_ddh INT", "@ghi_chu_duyet NVARCHAR(500)=NULL"]
+      },
+      {
+        "name": "SP_HuyDonDatHang",
+        "description": "Hủy đơn đặt hàng (chưa có phiếu nhập)",
+        "parameters": ["@id_ddh INT", "@ly_do_huy NVARCHAR(500)=NULL"]
+      },
+      {
+        "name": "SP_TaoPhieuNhapTuDonHang",
+        "description": "Tạo phiếu nhập từ đơn đặt hàng đã duyệt",
+        "parameters": ["@ma_phieu NVARCHAR(20)", "@id_ddh INT", "@id_kho INT", "@ghi_chu NVARCHAR(500)=NULL"]
+      },
+      {
+        "name": "SP_XacNhanNhapKho",
+        "description": "Xác nhận nhập kho, cập nhật tổng giá trị (trigger cập nhật tồn kho)",
+        "parameters": ["@id_phieu_nhap INT", "@chi_tiet_chinh_sua_json NVARCHAR(MAX)=NULL"]
+      },
+      {
+        "name": "SP_KiemTraDangNhap",
+        "description": "Kiểm tra đăng nhập và trả về thông tin người dùng + vai trò",
+        "parameters": ["@ten_dang_nhap NVARCHAR(50)", "@mat_khau NVARCHAR(255)"]
+      },
+      {
+        "name": "SP_PhanQuyenNguoiDung",
+        "description": "Phân quyền người dùng với danh sách vai trò JSON",
+        "parameters": ["@id_nguoi_dung INT", "@danh_sach_vai_tro NVARCHAR(MAX)"]
+      }
+    ],
+    "triggers": [
+      {
+        "name": "TR_CapNhatTongGiaTriDonHang",
+        "description": "Tự động cập nhật tổng giá trị đơn đặt hàng sau INSERT/UPDATE/DELETE ct_dat_hang",
+        "on_table": "ct_dat_hang",
+        "event": "AFTER INSERT, UPDATE, DELETE"
+      },
+      {
+        "name": "TR_CapNhatTongGiaTriPhieuNhap",
+        "description": "Tự động cập nhật tổng giá trị phiếu nhập sau INSERT/UPDATE/DELETE ct_phieu_nhap",
+        "on_table": "ct_phieu_nhap",
+        "event": "AFTER INSERT, UPDATE, DELETE"
+      },
+      {
+        "name": "TR_CapNhatTonKho",
+        "description": "Cập nhật tồn kho khi phiếu nhập chuyển trạng thái HOAN_THANH (tính giá vốn bình quân gia quyền)",
+        "on_table": "phieu_nhap",
+        "event": "AFTER UPDATE"
+      }
+    ],
+    "indexes": [
+      { "name": "IX_don_dat_hang_trang_thai", "on": "don_dat_hang(trang_thai)" },
+      { "name": "IX_don_dat_hang_ngay_dat", "on": "don_dat_hang(ngay_dat)" },
+      { "name": "IX_phieu_nhap_trang_thai", "on": "phieu_nhap(trang_thai)" },
+      { "name": "IX_phieu_nhap_ngay_nhap", "on": "phieu_nhap(ngay_nhap)" },
+      { "name": "IX_ton_kho_id_sp_id_kho", "on": "ton_kho(id_sp, id_kho)" }
+    ],
+    "sample_data": {
+      "description": "Dữ liệu mẫu để test",
+      "vai_tro": [
+        {"ma_vai_tro": "QUAN_LY", "ten_vai_tro": "Quản lý"},
+        {"ma_vai_tro": "NHAN_VIEN", "ten_vai_tro": "Nhân viên"}
+      ],
+      "nguoi_dung": [
+        {"ma_nv": "QL001", "ten_dang_nhap": "quanly", "mat_khau": "123456"},
+        {"ma_nv": "NV001", "ten_dang_nhap": "nhanvien", "mat_khau": "123456"},
+        {"ma_nv": "NV002", "ten_dang_nhap": "admin", "mat_khau": "123456"}
+      ],
+      "nha_cung_cap": [
+        {"ma_ncc": "NCC001", "ten_ncc": "Công ty TNHH Thực phẩm ABC"},
+        {"ma_ncc": "NCC002", "ten_ncc": "Công ty CP Đồ uống XYZ"}
+      ],
+      "kho": [
+        {"ma_kho": "KHO001", "ten_kho": "Kho chính"},
+        {"ma_kho": "KHO002", "ten_kho": "Kho phụ"}
+      ],
+      "san_pham": [
+        {"ma_sp": "SP001", "ten_sp": "Nước ngọt Coca Cola", "don_vi_tinh": "Chai"},
+        {"ma_sp": "SP002", "ten_sp": "Bánh mì sandwich", "don_vi_tinh": "Cái"},
+        {"ma_sp": "SP003", "ten_sp": "Sữa tươi TH True Milk", "don_vi_tinh": "Hộp"}
+      ]
+    }
+  }
