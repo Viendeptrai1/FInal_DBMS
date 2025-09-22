@@ -13,6 +13,27 @@ namespace helloworld.Presentation
         public frmMain()
         {
             InitializeComponent();
+            ApplyRolePermissions();
+        }
+
+        private void ApplyRolePermissions()
+        {
+            try
+            {
+                var isQuanLy = AppSession.IsInRole("QUAN_LY");
+                var isNhanVien = AppSession.IsInRole("NHAN_VIEN");
+
+                // Mặc định: ẩn bớt các tính năng quản trị nếu không phải quản lý
+                // Ví dụ: các nút duyệt/hủy đơn, quản lý danh mục
+                if (!isQuanLy)
+                {
+                    // Tùy vào control thực tế, ví dụ:
+                    if (btnNhaCungCap != null) btnNhaCungCap.Enabled = isQuanLy; // chỉ quản lý mới sửa danh mục
+                    if (btnSanPham != null) btnSanPham.Enabled = isQuanLy;
+                    // Nhân viên vẫn có thể tạo đơn đặt hàng, phiếu nhập, xem báo cáo cơ bản
+                }
+            }
+            catch { }
         }
 
         private void frmMain_Load(object sender, EventArgs e)
@@ -72,20 +93,45 @@ namespace helloworld.Presentation
 
         private void btnDonDatHang_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Form quản lý đơn đặt hàng đang được phát triển...", "Thông báo", 
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                var frmDonDatHang = new frmDonDatHangSimple();
+                frmDonDatHang.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi mở form đơn đặt hàng: {ex.Message}", "Lỗi", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
+
 
         private void btnPhieuNhap_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Form quản lý phiếu nhập đang được phát triển...", "Thông báo", 
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                var frmPN = new frmPhieuNhap();
+                frmPN.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi mở form phiếu nhập: {ex.Message}", "Lỗi", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnBaoCao_Click(object sender, EventArgs e)
         {
-            MessageBox.Show("Form báo cáo đang được phát triển...", "Thông báo", 
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            try
+            {
+                var frmBaoCaoTongQuan = new frmBaoCaoTongQuan();
+                frmBaoCaoTongQuan.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi mở form báo cáo: {ex.Message}", "Lỗi", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnThoat_Click(object sender, EventArgs e)

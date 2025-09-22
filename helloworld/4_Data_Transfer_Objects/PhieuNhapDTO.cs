@@ -4,20 +4,24 @@ using System.Collections.Generic;
 namespace helloworld.DTOs
 {
     /// <summary>
-    /// Data Transfer Object cho bảng phieu_nhap
+    /// Data Transfer Object cho phiếu nhập
     /// </summary>
     public class PhieuNhapDTO
     {
         public int Id { get; set; }
         public string MaPhieu { get; set; }
-        public int IdDdh { get; set; }
-        public string MaDdh { get; set; } // Thông tin đơn đặt hàng
-        public int IdKho { get; set; }
-        public string TenKho { get; set; } // Thông tin kho
+        public int DonDatHangId { get; set; }
+        public string MaDonHang { get; set; } // Để hiển thị
+        public int KhoId { get; set; }
+        public string TenKho { get; set; } // Để hiển thị
         public DateTime NgayNhap { get; set; }
         public string GhiChu { get; set; }
-        public string TrangThai { get; set; }
+        public string TrangThai { get; set; } // NHAP, HOAN_THANH, HUY
         public decimal TongGiaTri { get; set; }
+        public int NguoiTaoId { get; set; }
+        public string TenNguoiTao { get; set; } // Để hiển thị
+        
+        // Danh sách chi tiết phiếu nhập
         public List<ChiTietPhieuNhapDTO> ChiTietPhieuNhap { get; set; }
 
         public PhieuNhapDTO()
@@ -28,13 +32,13 @@ namespace helloworld.DTOs
             ChiTietPhieuNhap = new List<ChiTietPhieuNhapDTO>();
         }
 
-        public PhieuNhapDTO(int id, string maPhieu, int idDdh, int idKho, DateTime ngayNhap,
-                           string ghiChu = null, string trangThai = "NHAP", decimal tongGiaTri = 0)
+        public PhieuNhapDTO(int id, string maPhieu, int donDatHangId, int khoId, DateTime ngayNhap,
+            string ghiChu = null, string trangThai = "NHAP", decimal tongGiaTri = 0)
         {
             Id = id;
             MaPhieu = maPhieu;
-            IdDdh = idDdh;
-            IdKho = idKho;
+            DonDatHangId = donDatHangId;
+            KhoId = khoId;
             NgayNhap = ngayNhap;
             GhiChu = ghiChu;
             TrangThai = trangThai;
@@ -44,50 +48,54 @@ namespace helloworld.DTOs
 
         public override string ToString()
         {
-            return $"{MaPhieu} - {TenKho} ({NgayNhap:dd/MM/yyyy})";
+            return $"{MaPhieu} - {TenKho}";
         }
     }
 
     /// <summary>
-    /// Data Transfer Object cho bảng ct_phieu_nhap
+    /// Data Transfer Object cho chi tiết phiếu nhập
     /// </summary>
     public class ChiTietPhieuNhapDTO
     {
         public int Id { get; set; }
-        public int IdPhieuNhap { get; set; }
-        public int IdSp { get; set; }
-        public string MaSp { get; set; } // Thông tin sản phẩm
-        public string TenSp { get; set; }
-        public string DonViTinh { get; set; }
+        public int PhieuNhapId { get; set; }
+        public int SanPhamId { get; set; }
+        public string TenSanPham { get; set; } // Để hiển thị
+        public string DonViTinh { get; set; } // Để hiển thị
         public int SoLuongNhap { get; set; }
         public decimal DonGia { get; set; }
         public decimal ThanhTien { get; set; }
 
         public ChiTietPhieuNhapDTO()
         {
-            SoLuongNhap = 1;
+            SoLuongNhap = 0;
             DonGia = 0;
             ThanhTien = 0;
         }
 
-        public ChiTietPhieuNhapDTO(int id, int idPhieuNhap, int idSp, int soLuongNhap, decimal donGia)
+        public ChiTietPhieuNhapDTO(int id, int phieuNhapId, int sanPhamId, int soLuongNhap, 
+            decimal donGia, decimal thanhTien)
         {
             Id = id;
-            IdPhieuNhap = idPhieuNhap;
-            IdSp = idSp;
+            PhieuNhapId = phieuNhapId;
+            SanPhamId = sanPhamId;
             SoLuongNhap = soLuongNhap;
             DonGia = donGia;
-            ThanhTien = soLuongNhap * donGia;
+            ThanhTien = thanhTien;
         }
 
-        public void TinhThanhTien()
+        /// <summary>
+        /// Tính thành tiền
+        /// </summary>
+        /// <returns>Thành tiền</returns>
+        public decimal TinhThanhTien()
         {
-            ThanhTien = SoLuongNhap * DonGia;
+            return SoLuongNhap * DonGia;
         }
 
         public override string ToString()
         {
-            return $"{MaSp} - {TenSp} x{SoLuongNhap} = {ThanhTien:C}";
+            return $"{TenSanPham} - {SoLuongNhap} {DonViTinh}";
         }
     }
 }

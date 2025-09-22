@@ -31,7 +31,7 @@ namespace helloworld.BLL
             }
             catch (Exception ex)
             {
-                throw new BusinessException("Lỗi lấy danh sách đơn đặt hàng", ex);
+                throw new Exception("Lỗi lấy danh sách đơn đặt hàng", ex);
             }
         }
 
@@ -48,7 +48,7 @@ namespace helloworld.BLL
             }
             catch (Exception ex)
             {
-                throw new BusinessException($"Lỗi lấy đơn đặt hàng ID {id}", ex);
+                throw new Exception($"Lỗi lấy đơn đặt hàng ID {id}", ex);
             }
         }
 
@@ -65,7 +65,7 @@ namespace helloworld.BLL
             }
             catch (Exception ex)
             {
-                throw new BusinessException($"Lỗi lấy đơn đặt hàng mã {maDonHang}", ex);
+                throw new Exception($"Lỗi lấy đơn đặt hàng theo mã {maDonHang}", ex);
             }
         }
 
@@ -78,19 +78,12 @@ namespace helloworld.BLL
         {
             try
             {
-                // Validation
                 ValidateDonDatHang(donDatHang);
 
                 // Kiểm tra mã đơn hàng đã tồn tại chưa
                 if (_donDatHangDAL.IsMaDonHangExists(donDatHang.MaDonHang))
                 {
-                    throw new BusinessException("Mã đơn hàng đã tồn tại!");
-                }
-
-                // Tạo mã đơn hàng tự động nếu chưa có
-                if (string.IsNullOrWhiteSpace(donDatHang.MaDonHang))
-                {
-                    donDatHang.MaDonHang = TaoMaDonHangTuDong();
+                    throw new Exception("Mã đơn hàng đã tồn tại!");
                 }
 
                 // Tính tổng tiền
@@ -100,9 +93,7 @@ namespace helloworld.BLL
             }
             catch (Exception ex)
             {
-                if (ex is BusinessException)
-                    throw;
-                throw new BusinessException("Lỗi thêm đơn đặt hàng", ex);
+                throw new Exception("Lỗi thêm đơn đặt hàng", ex);
             }
         }
 
@@ -115,13 +106,12 @@ namespace helloworld.BLL
         {
             try
             {
-                // Validation
                 ValidateDonDatHang(donDatHang);
 
                 // Kiểm tra mã đơn hàng đã tồn tại chưa (trừ chính nó)
                 if (_donDatHangDAL.IsMaDonHangExists(donDatHang.MaDonHang, donDatHang.Id))
                 {
-                    throw new BusinessException("Mã đơn hàng đã tồn tại!");
+                    throw new Exception("Mã đơn hàng đã tồn tại!");
                 }
 
                 // Tính tổng tiền
@@ -131,14 +121,12 @@ namespace helloworld.BLL
             }
             catch (Exception ex)
             {
-                if (ex is BusinessException)
-                    throw;
-                throw new BusinessException("Lỗi cập nhật đơn đặt hàng", ex);
+                throw new Exception("Lỗi cập nhật đơn đặt hàng", ex);
             }
         }
 
         /// <summary>
-        /// Xóa đơn đặt hàng
+        /// Xóa đơn đặt hàng (xóa mềm)
         /// </summary>
         /// <param name="id">ID đơn đặt hàng</param>
         /// <returns>Số dòng bị ảnh hưởng</returns>
@@ -146,26 +134,11 @@ namespace helloworld.BLL
         {
             try
             {
-                // Kiểm tra đơn đặt hàng có tồn tại không
-                var donDatHang = _donDatHangDAL.SelectById(id);
-                if (donDatHang == null)
-                {
-                    throw new BusinessException("Đơn đặt hàng không tồn tại!");
-                }
-
-                // Kiểm tra trạng thái đơn hàng
-                if (donDatHang.TrangThai == "DELIVERED")
-                {
-                    throw new BusinessException("Không thể xóa đơn hàng đã giao!");
-                }
-
                 return _donDatHangDAL.Delete(id);
             }
             catch (Exception ex)
             {
-                if (ex is BusinessException)
-                    throw;
-                throw new BusinessException("Lỗi xóa đơn đặt hàng", ex);
+                throw new Exception($"Lỗi xóa đơn đặt hàng ID {id}", ex);
             }
         }
 
@@ -182,83 +155,32 @@ namespace helloworld.BLL
             }
             catch (Exception ex)
             {
-                throw new BusinessException("Lỗi xóa vĩnh viễn đơn đặt hàng", ex);
+                throw new Exception($"Lỗi xóa vĩnh viễn đơn đặt hàng ID {id}", ex);
             }
         }
 
         /// <summary>
-        /// Lấy chi tiết đơn đặt hàng
+        /// Tìm kiếm đơn đặt hàng
         /// </summary>
-        /// <param name="donDatHangId">ID đơn đặt hàng</param>
-        /// <returns>Danh sách chi tiết</returns>
-        public List<ChiTietDonDatHangDTO> LayChiTietDonDatHang(int donDatHangId)
+        /// <param name="keyword">Từ khóa tìm kiếm</param>
+        /// <returns>Danh sách đơn đặt hàng phù hợp</returns>
+        public List<DonDatHangDTO> TimKiemDonDatHang(string keyword)
         {
             try
             {
-                return _donDatHangDAL.GetChiTietDonDatHang(donDatHangId);
+                if (string.IsNullOrWhiteSpace(keyword))
+                    return LayTatCaDonDatHang();
+
+                var allDonHang = LayTatCaDonDatHang();
+                return allDonHang.Where(dh =>
+                    dh.MaDonHang.ToLower().Contains(keyword.ToLower()) ||
+                    (dh.TenNhaCungCap != null && dh.TenNhaCungCap.ToLower().Contains(keyword.ToLower())) ||
+                    dh.TrangThai.ToLower().Contains(keyword.ToLower())
+                ).ToList();
             }
             catch (Exception ex)
             {
-                throw new BusinessException($"Lỗi lấy chi tiết đơn đặt hàng {donDatHangId}", ex);
-            }
-        }
-
-        /// <summary>
-        /// Thêm chi tiết đơn đặt hàng
-        /// </summary>
-        /// <param name="chiTiet">Chi tiết đơn đặt hàng</param>
-        /// <returns>ID chi tiết mới</returns>
-        public int ThemChiTietDonDatHang(ChiTietDonDatHangDTO chiTiet)
-        {
-            try
-            {
-                // Validation
-                ValidateChiTietDonDatHang(chiTiet);
-
-                // Tính thành tiền
-                chiTiet.TinhThanhTien();
-
-                return _donDatHangDAL.InsertChiTiet(chiTiet);
-            }
-            catch (Exception ex)
-            {
-                if (ex is BusinessException)
-                    throw;
-                throw new BusinessException("Lỗi thêm chi tiết đơn đặt hàng", ex);
-            }
-        }
-
-        /// <summary>
-        /// Xóa chi tiết đơn đặt hàng
-        /// </summary>
-        /// <param name="id">ID chi tiết</param>
-        /// <returns>Số dòng bị ảnh hưởng</returns>
-        public int XoaChiTietDonDatHang(int id)
-        {
-            try
-            {
-                return _donDatHangDAL.DeleteChiTiet(id);
-            }
-            catch (Exception ex)
-            {
-                throw new BusinessException("Lỗi xóa chi tiết đơn đặt hàng", ex);
-            }
-        }
-
-        /// <summary>
-        /// Xóa tất cả chi tiết đơn đặt hàng
-        /// </summary>
-        /// <param name="donDatHangId">ID đơn đặt hàng</param>
-        /// <returns>Số dòng bị ảnh hưởng</returns>
-        public int XoaTatCaChiTietDonDatHang(int donDatHangId)
-        {
-            try
-            {
-                return _donDatHangDAL.DeleteAllChiTiet(donDatHangId);
-            }
-            catch (Exception ex)
-            {
-                throw new BusinessException("Lỗi xóa tất cả chi tiết đơn đặt hàng", ex);
+                throw new Exception("Lỗi tìm kiếm đơn đặt hàng", ex);
             }
         }
 
@@ -274,18 +196,65 @@ namespace helloworld.BLL
             {
                 var donDatHang = _donDatHangDAL.SelectById(id);
                 if (donDatHang == null)
-                {
-                    throw new BusinessException("Đơn đặt hàng không tồn tại!");
-                }
+                    throw new Exception("Không tìm thấy đơn đặt hàng");
 
                 donDatHang.TrangThai = trangThai;
                 return _donDatHangDAL.Update(donDatHang);
             }
             catch (Exception ex)
             {
-                if (ex is BusinessException)
-                    throw;
-                throw new BusinessException("Lỗi cập nhật trạng thái đơn đặt hàng", ex);
+                throw new Exception("Lỗi cập nhật trạng thái đơn đặt hàng", ex);
+            }
+        }
+
+        /// <summary>
+        /// Lấy chi tiết đơn đặt hàng
+        /// </summary>
+        /// <param name="donHangId">ID đơn hàng</param>
+        /// <returns>Danh sách chi tiết</returns>
+        public List<ChiTietDonDatHangDTO> LayChiTietDonDatHang(int donHangId)
+        {
+            try
+            {
+                return _donDatHangDAL.SelectChiTietDonHangByMaDonHang(donHangId);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Lỗi lấy chi tiết đơn hàng: {ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// Thêm chi tiết đơn đặt hàng
+        /// </summary>
+        /// <param name="chiTiet">Chi tiết đơn hàng</param>
+        /// <returns>ID chi tiết mới</returns>
+        public int ThemChiTietDonDatHang(ChiTietDonDatHangDTO chiTiet)
+        {
+            try
+            {
+                return _donDatHangDAL.InsertChiTietDonHang(chiTiet);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Lỗi thêm chi tiết đơn hàng: {ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        /// Xóa tất cả chi tiết đơn đặt hàng
+        /// </summary>
+        /// <param name="donHangId">ID đơn hàng</param>
+        /// <returns>Số dòng bị ảnh hưởng</returns>
+        public int XoaTatCaChiTietDonDatHang(int donHangId)
+        {
+            try
+            {
+                return _donDatHangDAL.DeleteChiTietDonHangByMaDonHang(donHangId);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Lỗi xóa chi tiết đơn hàng: {ex.Message}", ex);
             }
         }
         #endregion
@@ -297,70 +266,38 @@ namespace helloworld.BLL
         /// <param name="donDatHang">Đơn đặt hàng</param>
         private void ValidateDonDatHang(DonDatHangDTO donDatHang)
         {
-            if (donDatHang == null)
-                throw new BusinessException("Thông tin đơn đặt hàng không hợp lệ!");
-
             if (string.IsNullOrWhiteSpace(donDatHang.MaDonHang))
-                throw new BusinessException("Mã đơn hàng không được để trống!");
+                throw new Exception("Mã đơn hàng không được để trống");
+            if (donDatHang.MaDonHang.Length > 50)
+                throw new Exception("Mã đơn hàng không được quá 50 ký tự");
+
+            if (donDatHang.NgayDat == default(DateTime))
+                throw new Exception("Ngày đặt không hợp lệ");
 
             if (donDatHang.NhaCungCapId <= 0)
-                throw new BusinessException("Nhà cung cấp không hợp lệ!");
+                throw new Exception("Vui lòng chọn nhà cung cấp");
 
-            if (donDatHang.NgayDat == DateTime.MinValue)
-                throw new BusinessException("Ngày đặt không hợp lệ!");
+            if (string.IsNullOrWhiteSpace(donDatHang.TrangThai))
+                throw new Exception("Trạng thái đơn hàng không được để trống");
+            if (donDatHang.TrangThai.Length > 50)
+                throw new Exception("Trạng thái đơn hàng không được quá 50 ký tự");
 
-            if (donDatHang.NgayGiao.HasValue && donDatHang.NgayGiao < donDatHang.NgayDat)
-                throw new BusinessException("Ngày giao không được nhỏ hơn ngày đặt!");
+            if (donDatHang.GhiChu != null && donDatHang.GhiChu.Length > 500)
+                throw new Exception("Ghi chú không được quá 500 ký tự");
         }
 
         /// <summary>
-        /// Validation chi tiết đơn đặt hàng
-        /// </summary>
-        /// <param name="chiTiet">Chi tiết đơn đặt hàng</param>
-        private void ValidateChiTietDonDatHang(ChiTietDonDatHangDTO chiTiet)
-        {
-            if (chiTiet == null)
-                throw new BusinessException("Thông tin chi tiết không hợp lệ!");
-
-            if (chiTiet.DonDatHangId <= 0)
-                throw new BusinessException("ID đơn đặt hàng không hợp lệ!");
-
-            if (chiTiet.SanPhamId <= 0)
-                throw new BusinessException("Sản phẩm không hợp lệ!");
-
-            if (chiTiet.SoLuong <= 0)
-                throw new BusinessException("Số lượng phải lớn hơn 0!");
-
-            if (chiTiet.DonGia < 0)
-                throw new BusinessException("Đơn giá không được âm!");
-        }
-
-        /// <summary>
-        /// Tạo mã đơn hàng tự động
-        /// </summary>
-        /// <returns>Mã đơn hàng</returns>
-        private string TaoMaDonHangTuDong()
-        {
-            string prefix = "DDH";
-            string dateStr = DateTime.Now.ToString("yyyyMMdd");
-            string timeStr = DateTime.Now.ToString("HHmmss");
-            return $"{prefix}{dateStr}{timeStr}";
-        }
-
-        /// <summary>
-        /// Tính tổng tiền đơn đặt hàng
+        /// Tính tổng tiền cho đơn đặt hàng
         /// </summary>
         /// <param name="donDatHang">Đơn đặt hàng</param>
         private void TinhTongTien(DonDatHangDTO donDatHang)
         {
-            try
+            if (donDatHang.ChiTietDonHang != null && donDatHang.ChiTietDonHang.Count > 0)
             {
-                var chiTietList = _donDatHangDAL.GetChiTietDonDatHang(donDatHang.Id);
-                donDatHang.TongTien = chiTietList.Sum(ct => ct.ThanhTien);
+                donDatHang.TongTien = donDatHang.ChiTietDonHang.Sum(ct => ct.ThanhTien);
             }
-            catch
+            else
             {
-                // Nếu chưa có chi tiết, tổng tiền = 0
                 donDatHang.TongTien = 0;
             }
         }
@@ -372,14 +309,5 @@ namespace helloworld.BLL
             _donDatHangDAL?.Dispose();
         }
         #endregion
-    }
-
-    /// <summary>
-    /// Exception cho Business Logic Layer
-    /// </summary>
-    public class BusinessException : Exception
-    {
-        public BusinessException(string message) : base(message) { }
-        public BusinessException(string message, Exception innerException) : base(message, innerException) { }
     }
 }

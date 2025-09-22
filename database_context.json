@@ -294,6 +294,45 @@
       { "name": "IX_phieu_nhap_ngay_nhap", "on": "phieu_nhap(ngay_nhap)" },
       { "name": "IX_ton_kho_id_sp_id_kho", "on": "ton_kho(id_sp, id_kho)" }
     ],
+    "security": {
+      "authentication": {
+        "mode": "SQL_AUTHENTICATION",
+        "logins": [
+          { "login": "quanly", "note": "Ví dụ mật khẩu: quanly@123" },
+          { "login": "nhanvien", "note": "Ví dụ mật khẩu: nhanvien@123" }
+        ]
+      },
+      "database_roles": [
+        { "name": "QUAN_LY", "description": "Quản trị hệ thống nhập hàng" },
+        { "name": "NHAN_VIEN", "description": "Nhân viên: đặt đơn, nhập kho, xem dữ liệu" }
+      ],
+      "database_users": [
+        { "user": "quanly", "for_login": "quanly", "default_schema": "dbo", "roles": ["QUAN_LY"] },
+        { "user": "nhanvien", "for_login": "nhanvien", "default_schema": "dbo", "roles": ["NHAN_VIEN"] }
+      ],
+      "grants": [
+        { "role": "NHAN_VIEN", "permission": "EXECUTE", "on": "dbo.SP_TaoDonDatHang" },
+        { "role": "NHAN_VIEN", "permission": "EXECUTE", "on": "dbo.SP_TaoPhieuNhapTuDonHang" },
+        { "role": "NHAN_VIEN", "permission": "SELECT",  "on": "dbo.V_DanhSachDonDatHang" },
+        { "role": "NHAN_VIEN", "permission": "SELECT",  "on": "dbo.V_DanhSachSanPham" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_TaoDonDatHang" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_TaoPhieuNhapTuDonHang" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_DuyetDonDatHang" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_HuyDonDatHang" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_XacNhanNhapKho" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_ThemNhaCungCap" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_CapNhatNhaCungCap" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_VoHieuHoaNhaCungCap" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_ThemSanPham" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_CapNhatSanPham" },
+        { "role": "QUAN_LY", "permission": "EXECUTE", "on": "dbo.SP_VoHieuHoaSanPham" },
+        { "role": "QUAN_LY", "permission": "SELECT",  "on": "dbo.V_DanhSachDonDatHang" },
+        { "role": "QUAN_LY", "permission": "SELECT",  "on": "dbo.V_DanhSachSanPham" },
+        { "role": "QUAN_LY", "permission": "SELECT",  "on": "dbo.V_BaoCaoTonKhoChiTiet" },
+        { "role": "QUAN_LY", "permission": "SELECT",  "on": "dbo.V_ThongKeNhapHangTheoNCC" },
+        { "role": "QUAN_LY", "permission": "SELECT",  "on": "dbo.V_LichSuNhapHang" }
+      ]
+    },
     "sample_data": {
       "description": "Dữ liệu mẫu để test",
       "vai_tro": [

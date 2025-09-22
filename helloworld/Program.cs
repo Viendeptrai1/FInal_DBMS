@@ -25,7 +25,14 @@ namespace helloworld
             //    // Nếu kết nối thành công, mở menu chính
             //    Application.Run(new frmMain());
             //}
-            Application.Run(new frmMain());
+            // Đăng nhập trước khi vào Main
+            using (var login = new frmDangNhap())
+            {
+                if (login.ShowDialog() == DialogResult.OK)
+                {
+                    Application.Run(new frmMain());
+                }
+            }
         }
     }
 }

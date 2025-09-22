@@ -25,7 +25,11 @@ namespace helloworld.DAL
         /// </summary>
         public DatabaseHelper()
         {
-            _connectionString = ConfigurationManager.ConnectionStrings["helloworld.Properties.Settings.QuanLyNhapHangConnectionString"]?.ConnectionString;
+            // Cho phép ghi đè connection string khi đăng nhập SQL Auth
+            var overrideConn = helloworld.AppSession.ConnectionStringOverride;
+            _connectionString = string.IsNullOrEmpty(overrideConn)
+                ? ConfigurationManager.ConnectionStrings["helloworld.Properties.Settings.QuanLyNhapHangConnectionString"]?.ConnectionString
+                : overrideConn;
             if (string.IsNullOrEmpty(_connectionString))
                 throw new InvalidOperationException("Không tìm thấy connection string trong App.config");
         }

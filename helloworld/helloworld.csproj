@@ -63,7 +63,8 @@
     <Compile Include="4_Data_Transfer_Objects\SanPhamDTO.cs" />
     <Compile Include="4_Data_Transfer_Objects\KhoDTO.cs" />
     <Compile Include="4_Data_Transfer_Objects\DonDatHangDTO.cs" />
-    <Compile Include="4_Data_Transfer_Objects\PhieuNhapDTO.cs" />
+        <Compile Include="4_Data_Transfer_Objects\PhieuNhapDTO.cs" />
+        <Compile Include="4_Data_Transfer_Objects\BaoCaoDTO.cs" />
     <Compile Include="4_Data_Transfer_Objects\TonKhoDTO.cs" />
     <Compile Include="4_Data_Transfer_Objects\NguoiDungDTO.cs" />
         <!-- DAL -->
@@ -72,11 +73,15 @@
         <Compile Include="3_Data_Access_Layer\SanPhamDAL.cs" />
         <Compile Include="3_Data_Access_Layer\KhoDAL.cs" />
         <Compile Include="3_Data_Access_Layer\DonDatHangDAL.cs" />
+        <Compile Include="3_Data_Access_Layer\PhieuNhapDAL.cs" />
+        <Compile Include="3_Data_Access_Layer\BaoCaoDAL.cs" />
         <!-- BLL -->
         <Compile Include="2_Business_Logic_Layer\NhaCungCapBLL.cs" />
         <Compile Include="2_Business_Logic_Layer\SanPhamBLL.cs" />
         <Compile Include="2_Business_Logic_Layer\KhoBLL.cs" />
         <Compile Include="2_Business_Logic_Layer\DonDatHangBLL.cs" />
+        <Compile Include="2_Business_Logic_Layer\PhieuNhapBLL.cs" />
+        <Compile Include="2_Business_Logic_Layer\BaoCaoBLL.cs" />
         <!-- Presentation -->
         <Compile Include="1_Presentation_Layer\frmMain.cs">
           <SubType>Form</SubType>
@@ -102,6 +107,67 @@
         <Compile Include="1_Presentation_Layer\frmKho.Designer.cs">
           <DependentUpon>frmKho.cs</DependentUpon>
         </Compile>
+        <Compile Include="1_Presentation_Layer\frmDonDatHang.cs">
+          <SubType>Form</SubType>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmDonDatHang.Designer.cs">
+          <DependentUpon>frmDonDatHang.cs</DependentUpon>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmPhieuNhap.cs">
+          <SubType>Form</SubType>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmPhieuNhap.Designer.cs">
+          <DependentUpon>frmPhieuNhap.cs</DependentUpon>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmDonDatHangSimple.cs">
+          <SubType>Form</SubType>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmDonDatHangSimple.Designer.cs">
+          <DependentUpon>frmDonDatHangSimple.cs</DependentUpon>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmChonSanPham.cs">
+          <SubType>Form</SubType>
+        </Compile>
+        <Compile Include="1_Presentation_Layer\frmChonSanPham.Designer.cs">
+          <DependentUpon>frmChonSanPham.cs</DependentUpon>
+        </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoTongQuan.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoTongQuan.Designer.cs">
+      <DependentUpon>frmBaoCaoTongQuan.cs</DependentUpon>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoTonKho.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoTonKho.Designer.cs">
+      <DependentUpon>frmBaoCaoTonKho.cs</DependentUpon>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoDoanhThu.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoDoanhThu.Designer.cs">
+      <DependentUpon>frmBaoCaoDoanhThu.cs</DependentUpon>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoSanPhamBanChay.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoSanPhamBanChay.Designer.cs">
+      <DependentUpon>frmBaoCaoSanPhamBanChay.cs</DependentUpon>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoDonHang.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmBaoCaoDonHang.Designer.cs">
+      <DependentUpon>frmBaoCaoDonHang.cs</DependentUpon>
+    </Compile>
+    <Compile Include="AppSession.cs" />
+    <Compile Include="1_Presentation_Layer\frmDangNhap.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="1_Presentation_Layer\frmDangNhap.Designer.cs">
+      <DependentUpon>frmDangNhap.cs</DependentUpon>
+    </Compile>
     <EmbeddedResource Include="1_Presentation_Layer\frmNhaCungCap.resx">
       <DependentUpon>frmNhaCungCap.cs</DependentUpon>
     </EmbeddedResource>
