@@ -33,19 +33,20 @@ namespace helloworld.DAL
                         sp.id as SanPhamId,
                         sp.ma_sp as MaSp,
                         sp.ten_sp as TenSp,
-                        sp.nhom_sp as NhomSp,
+                        ISNULL(sp.nhom_sp, '') as NhomSp,
                         sp.don_vi_tinh as DonViTinh,
                         k.id as KhoId,
                         k.ten_kho as TenKho,
                         ISNULL(tk.so_luong_ton, 0) as SoLuongTon,
-                        sp.gia_nhap as GiaNhap,
-                        ISNULL(tk.so_luong_ton * sp.gia_nhap, 0) as GiaTriTonKho,
+                        ISNULL(tk.gia_von, 0) as GiaVon,
+                        ISNULL(tk.gia_tri_ton, 0) as GiaTriTonKho,
                         GETDATE() as NgayCapNhat
                     FROM san_pham sp
                     CROSS JOIN kho k
                     LEFT JOIN ton_kho tk ON sp.id = tk.id_sp AND k.id = tk.id_kho
                     WHERE (@khoId IS NULL OR k.id = @khoId)
                     AND sp.trang_thai = 1
+                    AND k.trang_thai = 1
                     ORDER BY k.ten_kho, sp.ten_sp";
 
                 using (var reader = _dbHelper.ExecuteReader(sql, new SqlParameter("@khoId", khoId ?? (object)DBNull.Value)))
@@ -59,6 +60,53 @@ namespace helloworld.DAL
             catch (Exception ex)
             {
                 throw new Exception($"Lỗi lấy báo cáo tồn kho: {ex.Message}");
+            }
+
+            return danhSach;
+        }
+
+        /// <summary>
+        /// Lấy báo cáo tồn kho chỉ hiển thị sản phẩm có tồn kho thực tế
+        /// </summary>
+        public List<BaoCaoTonKhoDTO> LayBaoCaoTonKhoCoHang(int? khoId = null)
+        {
+            var danhSach = new List<BaoCaoTonKhoDTO>();
+            
+            try
+            {
+                string sql = @"
+                    SELECT 
+                        sp.id as SanPhamId,
+                        sp.ma_sp as MaSp,
+                        sp.ten_sp as TenSp,
+                        ISNULL(sp.nhom_sp, '') as NhomSp,
+                        sp.don_vi_tinh as DonViTinh,
+                        k.id as KhoId,
+                        k.ten_kho as TenKho,
+                        tk.so_luong_ton as SoLuongTon,
+                        tk.gia_von as GiaVon,
+                        tk.gia_tri_ton as GiaTriTonKho,
+                        GETDATE() as NgayCapNhat
+                    FROM san_pham sp
+                    INNER JOIN ton_kho tk ON sp.id = tk.id_sp
+                    INNER JOIN kho k ON tk.id_kho = k.id
+                    WHERE (@khoId IS NULL OR k.id = @khoId)
+                    AND sp.trang_thai = 1
+                    AND k.trang_thai = 1
+                    AND tk.so_luong_ton > 0
+                    ORDER BY k.ten_kho, sp.ten_sp";
+
+                using (var reader = _dbHelper.ExecuteReader(sql, new SqlParameter("@khoId", khoId ?? (object)DBNull.Value)))
+                {
+                    while (reader.Read())
+                    {
+                        danhSach.Add(MapBaoCaoTonKho(reader));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Lỗi lấy báo cáo tồn kho có hàng: {ex.Message}");
             }
 
             return danhSach;
@@ -78,7 +126,7 @@ namespace helloworld.DAL
                 string sql = @"
                     SELECT 
                         CAST(ddh.ngay_dat as DATE) as Ngay,
-                        COUNT(*) as SoDonHang,
+                        COUNT(DISTINCT ddh.id) as SoDonHang,
                         SUM(ddh.tong_gia_tri) as TongGiaTri,
                         SUM(ddh.tong_gia_tri) as DoanhThu,
                         ISNULL(SUM(ct.so_luong), 0) as SoSanPham
@@ -125,7 +173,7 @@ namespace helloworld.DAL
                         sp.ten_sp as TenSp,
                         sp.nhom_sp as NhomSp,
                         SUM(ct.so_luong) as SoLuongBan,
-                        SUM(ct.so_luong * ct.don_gia) as DoanhThu,
+                        SUM(ct.thanh_tien) as DoanhThu,
                         COUNT(DISTINCT ddh.id) as SoDonHang,
                         CAST(SUM(ct.so_luong) * 100.0 / (SELECT ISNULL(SUM(ct2.so_luong), 1) FROM ct_dat_hang ct2 
                              INNER JOIN don_dat_hang ddh2 ON ct2.id_ddh = ddh2.id 
@@ -224,8 +272,7 @@ namespace helloworld.DAL
                         (SELECT COUNT(*) FROM nha_cung_cap WHERE trang_thai = 1) as TongSoNhaCungCap,
                         (SELECT COUNT(*) FROM don_dat_hang) as TongSoDonHang,
                         (SELECT COUNT(*) FROM phieu_nhap) as TongSoPhieuNhap,
-                        (SELECT ISNULL(SUM(tk.so_luong_ton * sp.gia_nhap), 0) FROM ton_kho tk 
-                         INNER JOIN san_pham sp ON tk.id_sp = sp.id) as TongGiaTriTonKho,
+                        (SELECT ISNULL(SUM(tk.gia_tri_ton), 0) FROM ton_kho tk) as TongGiaTriTonKho,
                         (SELECT ISNULL(SUM(tong_gia_tri), 0) FROM don_dat_hang 
                          WHERE trang_thai = 'DA_DUYET') as TongDoanhThu,
                         (SELECT COUNT(*) FROM don_dat_hang WHERE trang_thai = 'CHUA_DUYET') as SoDonHangChuaDuyet,
@@ -290,13 +337,13 @@ namespace helloworld.DAL
                 {
                     if (reader.Read())
                     {
-                        baoCao.SoDonHang = reader.GetInt32(0);
-                        baoCao.SoPhieuNhap = reader.GetInt32(1);
-                        baoCao.TongGiaTriDonHang = reader.GetDecimal(2);
-                        baoCao.TongGiaTriPhieuNhap = reader.GetDecimal(3);
-                        baoCao.DoanhThu = reader.GetDecimal(4);
-                        baoCao.SoSanPhamNhap = reader.GetInt32(5);
-                        baoCao.SoSanPhamXuat = reader.GetInt32(6);
+                        baoCao.SoDonHang = reader.GetInt32(reader.GetOrdinal("SoDonHang"));
+                        baoCao.SoPhieuNhap = reader.GetInt32(reader.GetOrdinal("SoPhieuNhap"));
+                        baoCao.TongGiaTriDonHang = reader.GetDecimal(reader.GetOrdinal("TongGiaTriDonHang"));
+                        baoCao.TongGiaTriPhieuNhap = reader.GetDecimal(reader.GetOrdinal("TongGiaTriPhieuNhap"));
+                        baoCao.DoanhThu = reader.GetDecimal(reader.GetOrdinal("DoanhThu"));
+                        baoCao.SoSanPhamNhap = reader.GetInt32(reader.GetOrdinal("SoSanPhamNhap"));
+                        baoCao.SoSanPhamXuat = reader.GetInt32(reader.GetOrdinal("SoSanPhamXuat"));
                     }
                 }
             }
@@ -312,31 +359,53 @@ namespace helloworld.DAL
         #region Mapping Methods
         private BaoCaoTonKhoDTO MapBaoCaoTonKho(SqlDataReader reader)
         {
-            return new BaoCaoTonKhoDTO
+            try
             {
-                SanPhamId = reader.GetInt32(0),
-                MaSp = reader.GetString(1),
-                TenSp = reader.GetString(2),
-                NhomSp = reader.IsDBNull(3) ? "" : reader.GetString(3),
-                DonViTinh = reader.GetString(4),
-                KhoId = reader.GetInt32(5),
-                TenKho = reader.GetString(6),
-                SoLuongTon = reader.GetInt32(7),
-                GiaNhap = reader.GetDecimal(8),
-                GiaTriTonKho = reader.GetDecimal(9),
-                NgayCapNhat = reader.GetDateTime(10)
-            };
+                return new BaoCaoTonKhoDTO
+                {
+                    SanPhamId = reader.GetInt32(reader.GetOrdinal("SanPhamId")),
+                    MaSp = reader.GetString(reader.GetOrdinal("MaSp")),
+                    TenSp = reader.GetString(reader.GetOrdinal("TenSp")),
+                    NhomSp = reader.IsDBNull(reader.GetOrdinal("NhomSp")) ? "" : reader.GetString(reader.GetOrdinal("NhomSp")),
+                    DonViTinh = reader.GetString(reader.GetOrdinal("DonViTinh")),
+                    KhoId = reader.GetInt32(reader.GetOrdinal("KhoId")),
+                    TenKho = reader.GetString(reader.GetOrdinal("TenKho")),
+                    SoLuongTon = reader.IsDBNull(reader.GetOrdinal("SoLuongTon")) ? 0 : reader.GetInt32(reader.GetOrdinal("SoLuongTon")),
+                    GiaNhap = reader.IsDBNull(reader.GetOrdinal("GiaVon")) ? 0 : reader.GetDecimal(reader.GetOrdinal("GiaVon")),
+                    GiaTriTonKho = reader.IsDBNull(reader.GetOrdinal("GiaTriTonKho")) ? 0 : reader.GetDecimal(reader.GetOrdinal("GiaTriTonKho")),
+                    NgayCapNhat = reader.GetDateTime(reader.GetOrdinal("NgayCapNhat"))
+                };
+            }
+            catch (Exception ex)
+            {
+                // Log lỗi và trả về object mặc định
+                System.Diagnostics.Debug.WriteLine($"Lỗi mapping BaoCaoTonKho: {ex.Message}");
+                return new BaoCaoTonKhoDTO
+                {
+                    SanPhamId = 0,
+                    MaSp = "Lỗi",
+                    TenSp = "Dữ liệu lỗi",
+                    NhomSp = "",
+                    DonViTinh = "",
+                    KhoId = 0,
+                    TenKho = "Lỗi",
+                    SoLuongTon = 0,
+                    GiaNhap = 0,
+                    GiaTriTonKho = 0,
+                    NgayCapNhat = DateTime.Now
+                };
+            }
         }
 
         private BaoCaoDoanhThuDTO MapBaoCaoDoanhThu(SqlDataReader reader)
         {
             return new BaoCaoDoanhThuDTO
             {
-                Ngay = reader.GetDateTime(0),
-                SoDonHang = reader.GetInt32(1),
-                TongGiaTri = reader.GetDecimal(2),
-                DoanhThu = reader.GetDecimal(3),
-                SoSanPham = reader.GetInt32(4)
+                Ngay = reader.GetDateTime(reader.GetOrdinal("Ngay")),
+                SoDonHang = reader.GetInt32(reader.GetOrdinal("SoDonHang")),
+                TongGiaTri = reader.GetDecimal(reader.GetOrdinal("TongGiaTri")),
+                DoanhThu = reader.GetDecimal(reader.GetOrdinal("DoanhThu")),
+                SoSanPham = reader.GetInt32(reader.GetOrdinal("SoSanPham"))
             };
         }
 
@@ -344,14 +413,14 @@ namespace helloworld.DAL
         {
             return new BaoCaoSanPhamBanChayDTO
             {
-                SanPhamId = reader.GetInt32(0),
-                MaSp = reader.GetString(1),
-                TenSp = reader.GetString(2),
-                NhomSp = reader.IsDBNull(3) ? "" : reader.GetString(3),
-                SoLuongBan = reader.GetInt32(4),
-                DoanhThu = reader.GetDecimal(5),
-                SoDonHang = reader.GetInt32(6),
-                TyLeBan = reader.GetDecimal(7)
+                SanPhamId = reader.GetInt32(reader.GetOrdinal("SanPhamId")),
+                MaSp = reader.GetString(reader.GetOrdinal("MaSp")),
+                TenSp = reader.GetString(reader.GetOrdinal("TenSp")),
+                NhomSp = reader.IsDBNull(reader.GetOrdinal("NhomSp")) ? "" : reader.GetString(reader.GetOrdinal("NhomSp")),
+                SoLuongBan = reader.GetInt32(reader.GetOrdinal("SoLuongBan")),
+                DoanhThu = reader.GetDecimal(reader.GetOrdinal("DoanhThu")),
+                SoDonHang = reader.GetInt32(reader.GetOrdinal("SoDonHang")),
+                TyLeBan = reader.GetDecimal(reader.GetOrdinal("TyLeBan"))
             };
         }
 
@@ -359,14 +428,14 @@ namespace helloworld.DAL
         {
             return new BaoCaoDonHangDTO
             {
-                DonHangId = reader.GetInt32(0),
-                MaDonHang = reader.GetString(1),
-                TenNhaCungCap = reader.GetString(2),
-                NgayDat = reader.GetDateTime(3),
-                TrangThai = reader.GetString(4),
-                TongTien = reader.GetDecimal(5),
-                SoSanPham = reader.GetInt32(6),
-                GhiChu = reader.IsDBNull(7) ? "" : reader.GetString(7)
+                DonHangId = reader.GetInt32(reader.GetOrdinal("DonHangId")),
+                MaDonHang = reader.GetString(reader.GetOrdinal("MaDonHang")),
+                TenNhaCungCap = reader.GetString(reader.GetOrdinal("TenNhaCungCap")),
+                NgayDat = reader.GetDateTime(reader.GetOrdinal("NgayDat")),
+                TrangThai = reader.GetString(reader.GetOrdinal("TrangThai")),
+                TongTien = reader.GetDecimal(reader.GetOrdinal("TongTien")),
+                SoSanPham = reader.GetInt32(reader.GetOrdinal("SoSanPham")),
+                GhiChu = reader.IsDBNull(reader.GetOrdinal("GhiChu")) ? "" : reader.GetString(reader.GetOrdinal("GhiChu"))
             };
         }
 
@@ -374,16 +443,16 @@ namespace helloworld.DAL
         {
             return new ThongKeTongQuanDTO
             {
-                TongSoSanPham = reader.GetInt32(0),
-                TongSoKho = reader.GetInt32(1),
-                TongSoNhaCungCap = reader.GetInt32(2),
-                TongSoDonHang = reader.GetInt32(3),
-                TongSoPhieuNhap = reader.GetInt32(4),
-                TongGiaTriTonKho = reader.GetDecimal(5),
-                TongDoanhThu = reader.GetDecimal(6),
-                SoDonHangChuaDuyet = reader.GetInt32(7),
-                SoDonHangDaDuyet = reader.GetInt32(8),
-                SoDonHangHuy = reader.GetInt32(9)
+                TongSoSanPham = reader.GetInt32(reader.GetOrdinal("TongSoSanPham")),
+                TongSoKho = reader.GetInt32(reader.GetOrdinal("TongSoKho")),
+                TongSoNhaCungCap = reader.GetInt32(reader.GetOrdinal("TongSoNhaCungCap")),
+                TongSoDonHang = reader.GetInt32(reader.GetOrdinal("TongSoDonHang")),
+                TongSoPhieuNhap = reader.GetInt32(reader.GetOrdinal("TongSoPhieuNhap")),
+                TongGiaTriTonKho = reader.GetDecimal(reader.GetOrdinal("TongGiaTriTonKho")),
+                TongDoanhThu = reader.GetDecimal(reader.GetOrdinal("TongDoanhThu")),
+                SoDonHangChuaDuyet = reader.GetInt32(reader.GetOrdinal("SoDonHangChuaDuyet")),
+                SoDonHangDaDuyet = reader.GetInt32(reader.GetOrdinal("SoDonHangDaDuyet")),
+                SoDonHangHuy = reader.GetInt32(reader.GetOrdinal("SoDonHangHuy"))
             };
         }
         #endregion
@@ -408,8 +477,8 @@ namespace helloworld.DAL
                         k.id as KhoId,
                         k.ten_kho as TenKho,
                         ISNULL(tk.so_luong_ton, 0) as SoLuongTon,
-                        sp.gia_nhap as GiaNhap,
-                        ISNULL(tk.so_luong_ton * sp.gia_nhap, 0) as GiaTriTonKho,
+                        ISNULL(tk.gia_von, 0) as GiaVon,
+                        ISNULL(tk.gia_tri_ton, 0) as GiaTriTonKho,
                         GETDATE() as NgayCapNhat
                     FROM san_pham sp
                     CROSS JOIN kho k
@@ -454,8 +523,8 @@ namespace helloworld.DAL
                         k.id as KhoId,
                         k.ten_kho as TenKho,
                         ISNULL(tk.so_luong_ton, 0) as SoLuongTon,
-                        sp.gia_nhap as GiaNhap,
-                        ISNULL(tk.so_luong_ton * sp.gia_nhap, 0) as GiaTriTonKho,
+                        ISNULL(tk.gia_von, 0) as GiaVon,
+                        ISNULL(tk.gia_tri_ton, 0) as GiaTriTonKho,
                         GETDATE() as NgayCapNhat
                     FROM san_pham sp
                     CROSS JOIN kho k

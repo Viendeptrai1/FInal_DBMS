@@ -310,7 +310,21 @@ namespace helloworld
         {
             try
             {
-                var frm = new frmChonSanPham();
+                // Lọc danh sách sản phẩm theo đơn đặt hàng hiện chọn (nếu có)
+                IEnumerable<SanPhamDTO> dsSanPhamTheoDon = null;
+                if (cboDonDatHang.SelectedValue != null)
+                {
+                    var donHangId = (int)cboDonDatHang.SelectedValue;
+                    var chiTietDon = _donDatHangBLL.LayChiTietDonDatHang(donHangId);
+                    // Map chi tiết sang danh sách sản phẩm duy nhất
+                    var allSanPham = _sanPhamBLL.LayTatCaSanPham();
+                    var sanPhamIds = new HashSet<int>(chiTietDon.Select(ct => ct.SanPhamId));
+                    dsSanPhamTheoDon = allSanPham.Where(sp => sanPhamIds.Contains(sp.Id)).ToList();
+                }
+
+                var frm = dsSanPhamTheoDon != null
+                    ? new frmChonSanPham(dsSanPhamTheoDon)
+                    : new frmChonSanPham();
                 if (frm.ShowDialog() == DialogResult.OK && frm.SanPhamDuocChon != null)
                 {
                     var sp = frm.SanPhamDuocChon;

@@ -48,6 +48,7 @@ namespace helloworld
             this.btnThemChiTiet = new System.Windows.Forms.Button();
             this.btnXoaChiTiet = new System.Windows.Forms.Button();
             this.btnHoanThanh = new System.Windows.Forms.Button();
+            this.btnChonSanPham = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.dgvPhieuNhap)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.dgvChiTiet)).BeginInit();
             this.groupBox1.SuspendLayout();
@@ -127,6 +128,7 @@ namespace helloworld
             // groupBox3
             // 
             this.groupBox3.Controls.Add(this.btnXoaChiTiet);
+            this.groupBox3.Controls.Add(this.btnChonSanPham);
             this.groupBox3.Controls.Add(this.btnThemChiTiet);
             this.groupBox3.Controls.Add(this.txtDonGia);
             this.groupBox3.Controls.Add(this.lblDonGia);
@@ -382,6 +384,16 @@ namespace helloworld
             this.btnXoaChiTiet.UseVisualStyleBackColor = true;
             this.btnXoaChiTiet.Click += new System.EventHandler(this.btnXoaChiTiet_Click);
             // 
+            // btnChonSanPham
+            // 
+            this.btnChonSanPham.Location = new System.Drawing.Point(100, 150);
+            this.btnChonSanPham.Name = "btnChonSanPham";
+            this.btnChonSanPham.Size = new System.Drawing.Size(120, 23);
+            this.btnChonSanPham.TabIndex = 26;
+            this.btnChonSanPham.Text = "Chọn sản phẩm...";
+            this.btnChonSanPham.UseVisualStyleBackColor = true;
+            this.btnChonSanPham.Click += new System.EventHandler(this.btnChonSanPham_Click);
+            // 
             // btnHoanThanh
             // 
             this.btnHoanThanh.BackColor = System.Drawing.Color.Green;
@@ -451,5 +463,6 @@ namespace helloworld
         private System.Windows.Forms.Button btnThemChiTiet;
         private System.Windows.Forms.Button btnXoaChiTiet;
         private System.Windows.Forms.Button btnHoanThanh;
+        private System.Windows.Forms.Button btnChonSanPham;
     }
 }

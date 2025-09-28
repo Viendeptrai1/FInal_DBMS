@@ -80,6 +80,21 @@ namespace helloworld.BLL
                 throw new Exception($"Lỗi lấy báo cáo tồn kho hết hàng: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Lấy báo cáo tồn kho chỉ hiển thị sản phẩm có tồn kho thực tế
+        /// </summary>
+        public List<BaoCaoTonKhoDTO> LayBaoCaoTonKhoCoHang(int? khoId = null)
+        {
+            try
+            {
+                return _baoCaoDAL.LayBaoCaoTonKhoCoHang(khoId);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Lỗi lấy báo cáo tồn kho có hàng: {ex.Message}");
+            }
+        }
         #endregion
 
         #region Báo cáo doanh thu

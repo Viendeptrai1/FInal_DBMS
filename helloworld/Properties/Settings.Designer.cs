@@ -26,8 +26,8 @@ namespace helloworld.Properties {
         [global::System.Configuration.ApplicationScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
-        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=.;Initial Catalog=QuanLyNhapHang;Persist Security Info=True;User ID=s" +
-            "a;Password=1234;Encrypt=True;TrustServerCertificate=True")]
+        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=localhost;Initial Catalog=QuanLyNhapHang;Persist Security Info=True;U" +
+            "ser ID=sa;Password=1234;Encrypt=True;TrustServerCertificate=True")]
         public string QuanLyNhapHangConnectionString {
             get {
                 return ((string)(this["QuanLyNhapHangConnectionString"]));

@@ -65,12 +65,31 @@ namespace helloworld
                     khoId = (int?)cboKho.SelectedValue;
                 }
 
-                _danhSachTonKho = _baoCaoBLL.LayBaoCaoTonKho(khoId);
+                // Kiểm tra checkbox để quyết định dùng method nào
+                if (chkChiCoHang.Checked)
+                {
+                    _danhSachTonKho = _baoCaoBLL.LayBaoCaoTonKhoCoHang(khoId);
+                }
+                else
+                {
+                    _danhSachTonKho = _baoCaoBLL.LayBaoCaoTonKho(khoId);
+                }
+                
                 HienThiBaoCaoTonKho();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi tải báo cáo tồn kho: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // Chỉ hiển thị lỗi nếu không có dữ liệu nào
+                if (_danhSachTonKho == null || _danhSachTonKho.Count == 0)
+                {
+                    MessageBox.Show($"Lỗi tải báo cáo tồn kho: {ex.Message}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                else
+                {
+                    // Có một số dữ liệu, chỉ log lỗi và tiếp tục hiển thị
+                    System.Diagnostics.Debug.WriteLine($"Lỗi một phần khi tải báo cáo tồn kho: {ex.Message}");
+                    HienThiBaoCaoTonKho();
+                }
             }
         }
 
@@ -203,6 +222,11 @@ namespace helloworld
         }
 
         private void btnTatCa_Click(object sender, EventArgs e)
+        {
+            LoadBaoCaoTonKho();
+        }
+
+        private void chkChiCoHang_CheckedChanged(object sender, EventArgs e)
         {
             LoadBaoCaoTonKho();
         }

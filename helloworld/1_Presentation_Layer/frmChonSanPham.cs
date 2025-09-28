@@ -17,11 +17,22 @@ namespace helloworld
         private List<SanPhamDTO> _danhSachSanPham;
         public SanPhamDTO SanPhamDuocChon { get; private set; }
 
+        private readonly List<SanPhamDTO> _nguonSanPhamTuyChon;
+
         public frmChonSanPham()
         {
             InitializeComponent();
             _sanPhamBLL = new SanPhamBLL();
             _danhSachSanPham = new List<SanPhamDTO>();
+            _nguonSanPhamTuyChon = null;
+        }
+
+        public frmChonSanPham(IEnumerable<SanPhamDTO> danhSachSanPham)
+        {
+            InitializeComponent();
+            _sanPhamBLL = new SanPhamBLL();
+            _danhSachSanPham = new List<SanPhamDTO>();
+            _nguonSanPhamTuyChon = danhSachSanPham?.ToList() ?? new List<SanPhamDTO>();
         }
 
         private void frmChonSanPham_Load(object sender, EventArgs e)
@@ -33,7 +44,14 @@ namespace helloworld
         {
             try
             {
-                _danhSachSanPham = _sanPhamBLL.LayTatCaSanPham();
+                if (_nguonSanPhamTuyChon != null)
+                {
+                    _danhSachSanPham = _nguonSanPhamTuyChon;
+                }
+                else
+                {
+                    _danhSachSanPham = _sanPhamBLL.LayTatCaSanPham();
+                }
                 dgvSanPham.DataSource = _danhSachSanPham;
                 
                 // Format columns

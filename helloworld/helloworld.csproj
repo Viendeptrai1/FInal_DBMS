@@ -107,12 +107,7 @@
         <Compile Include="1_Presentation_Layer\frmKho.Designer.cs">
           <DependentUpon>frmKho.cs</DependentUpon>
         </Compile>
-        <Compile Include="1_Presentation_Layer\frmDonDatHang.cs">
-          <SubType>Form</SubType>
-        </Compile>
-        <Compile Include="1_Presentation_Layer\frmDonDatHang.Designer.cs">
-          <DependentUpon>frmDonDatHang.cs</DependentUpon>
-        </Compile>
+        <!-- frmDonDatHang (cũ) đã loại khỏi project, dùng frmDonDatHangSimple -->
         <Compile Include="1_Presentation_Layer\frmPhieuNhap.cs">
           <SubType>Form</SubType>
         </Compile>

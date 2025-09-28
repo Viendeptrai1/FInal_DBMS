@@ -17,6 +17,7 @@ namespace helloworld
         private void InitializeComponent()
         {
             this.groupBox1 = new System.Windows.Forms.GroupBox();
+            this.chkChiCoHang = new System.Windows.Forms.CheckBox();
             this.btnTatCa = new System.Windows.Forms.Button();
             this.btnHetHang = new System.Windows.Forms.Button();
             this.btnSapHetHang = new System.Windows.Forms.Button();
@@ -41,6 +42,7 @@ namespace helloworld
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.chkChiCoHang);
             this.groupBox1.Controls.Add(this.btnTatCa);
             this.groupBox1.Controls.Add(this.btnHetHang);
             this.groupBox1.Controls.Add(this.btnSapHetHang);
@@ -54,6 +56,17 @@ namespace helloworld
             this.groupBox1.TabIndex = 0;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Bộ lọc";
+            // 
+            // chkChiCoHang
+            // 
+            this.chkChiCoHang.AutoSize = true;
+            this.chkChiCoHang.Location = new System.Drawing.Point(300, 37);
+            this.chkChiCoHang.Name = "chkChiCoHang";
+            this.chkChiCoHang.Size = new System.Drawing.Size(120, 17);
+            this.chkChiCoHang.TabIndex = 7;
+            this.chkChiCoHang.Text = "Chỉ sản phẩm có hàng";
+            this.chkChiCoHang.UseVisualStyleBackColor = true;
+            this.chkChiCoHang.CheckedChanged += new System.EventHandler(this.chkChiCoHang_CheckedChanged);
             // 
             // btnTatCa
             // 
@@ -263,5 +276,6 @@ namespace helloworld
         private System.Windows.Forms.Label lblTongSoLuong;
         private System.Windows.Forms.Label lblTongGiaTri;
         private System.Windows.Forms.DataGridView dgvTonKho;
+        private System.Windows.Forms.CheckBox chkChiCoHang;
     }
 }
